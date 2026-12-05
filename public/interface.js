@@ -100,7 +100,13 @@ function managerSetup(list) {
       <label>Telegram user ID<input name="userId" inputmode="numeric" pattern="[0-9]{1,20}" required></label>
       <label>Fictional employee<select name="employee"><option value="">Unlink user</option>${choices(staff)}</select></label>
     </div><button class="form-action">Save link</button></form>
-    <div class="tight">${list.length?list.map(item=>`<p>${esc(staff[item.employee])} · Telegram ID ${esc(item.user_id)}</p>`).join(""):"<p>No Telegram users linked.</p>"}</div></section>`;
+    <div class="tight">${list.length?list.map(item=>`<p>${esc(staff[item.employee])} · Telegram ID ending ${esc(item.lastDigits)}</p>`).join(""):"<p>No Telegram users linked.</p>"}</div>
+    <details><summary>Connect the bot webhook</summary><div class="record">
+      <p class="muted">Deployment setup only. Use the webhook setup key configured in Vercel.</p>
+      <form class="setup-form" data-action="connect-telegram">
+        <label>Webhook setup key<input name="setupSecret" type="password" maxlength="256" autocomplete="off" required></label>
+        <button class="form-action">Register webhook</button>
+      </form></div></details></section>`;
 }
 function render(saved) {
   session=saved;
@@ -154,7 +160,8 @@ view.addEventListener("submit",async event=>{
     await refresh();
     const updated=result.ref ? document.getElementById("ref-"+result.ref) : null;
     if(updated) updated.open=true;
-    inform(action==="link"?"Telegram link saved.":`${result.ref} · ${status[result.status]}`);
+    const message = {"link":"Telegram link saved.","connect-telegram":"Telegram webhook registered."};
+    inform(message[action] ?? `${result.ref} · ${status[result.status]}`);
   } catch(error) { inform(error.message,true); }
   finally { roles.disabled=false; button.disabled=false; }
 });
