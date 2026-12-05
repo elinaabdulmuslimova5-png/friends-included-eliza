@@ -66,8 +66,7 @@ begin
   return new;
 end;
 $$;
-drop trigger if exists fi_set_row on public.fi_records;
-create trigger fi_set_row before insert on public.fi_records
+create or replace trigger fi_set_row before insert on public.fi_records
 for each row execute function public.fi_assign_row();
 
 alter table public.fi_records enable row level security;
