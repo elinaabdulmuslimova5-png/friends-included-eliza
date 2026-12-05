@@ -5,7 +5,8 @@ import { integrations } from "../lib/delivery.mjs";
 import { supabase } from "../lib/store.mjs";
 
 const env = process.env;
-const app = application(supabase(env),integrations(env));
+const services = integrations(env);
+const app = application(supabase(env),services);
 const lifetime = 8*60*60;
 const cookie = "fi_demo";
 
@@ -91,6 +92,13 @@ export default async function handler(req,res) {
     if (data.action === "decide") return response(res,200,publicRecord(await app.decide(role,data)));
     if (data.action === "retry") return response(res,200,publicRecord(await app.retry(role,data)));
     if (data.action === "link") return response(res,200,await app.link(role,data));
+    if (data.action === "connect-telegram") {
+      if (role !== "svetlana" || !env.TELEGRAM_WEBHOOK_SECRET || !constantEqual(data.setupSecret,env.TELEGRAM_WEBHOOK_SECRET)) {
+        throw new InputError("The Telegram setup key is invalid.",403);
+      }
+      await services.registerWebhook();
+      return response(res,200,{ok:true});
+    }
     return response(res,400,{error:"Choose a valid action."});
   } catch (error) {
     if (error instanceof InputError) return response(res,error.code,{error:error.message});
